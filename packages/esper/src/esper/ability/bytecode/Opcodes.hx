@@ -1,5 +1,6 @@
 package esper.ability.bytecode;
 
+import java.lang.Boolean;
 import esper.ability.vm.Value.JSValue;
 import haxe.io.Bytes;
 
@@ -74,10 +75,10 @@ typedef LineNumber = {
 
 enum ConstantPoolValue {
 	JSValue(v:JSValue);
-	FunctionTemplate(v:EsperFunction);
+	FunctionTemplate(v:EsperChunk);
 }
 
-class EsperFunction {
+class EsperChunk {
 	public var bytes:Bytes;
 	public var constants:Array<ConstantPoolValue>;
 	public var lines:Array<LineNumber>;
@@ -85,9 +86,12 @@ class EsperFunction {
 	public var filename:String;
 	public var funcName:String;
 
+	public var isStrictMode:Bool;
+
 	public var requiredVarSlotCount:Int;
 
-	public function new(filename, funcName, requiredVarSlotCount, bytes, constants, lines) {
+	public function new(isStrictMode, filename, funcName, requiredVarSlotCount, bytes, constants, lines) {
+		this.isStrictMode = isStrictMode;
 		this.filename = filename;
 		this.funcName = funcName;
 

@@ -3,7 +3,6 @@ package esper.ability.compiler;
 import esper.ability.bytecode.BytecodeWriter;
 import esper.ability.bytecode.Opcodes;
 import esper.ability.frontend.Ast;
-import esper.ability.frontend.AstIterator;
 import esper.ability.frontend.Parser;
 import haxe.Exception;
 import haxe.ds.StringMap;
@@ -176,7 +175,7 @@ class Compiler {
 		this.filename = filename;
 	}
 
-	public function compile(contents:String):EsperFunction {
+	public function compile(contents:String):EsperChunk {
 		try {
 			rootNode = Parser.parse(contents, false); // no ESM support yet.
 		} catch (p:ParseError) {
@@ -523,9 +522,11 @@ class Compiler {
 	}
 
 	function closeFunction(fn:Null<FunctionData>) {
-		if (!this.current.writer.returnWritten)
+		if (!this.current.writer.returnWritten) {
+			this.current.writer.write(-1, Opcodes.PushUndefined);
 			this.current.writer.write(-1, Opcodes.Return);
-		var jsf = this.current.writer.toFunction(this.current.varCount, this.filename, (fn != null ? fn.name : null) ?? "<script>");
+		}
+		var jsf = this.current.writer.toFunction(this.strictMode, this.current.varCount, this.filename, (fn != null ? fn.name : null) ?? "<script>");
 		this.__current = this.current.parent;
 		return jsf;
 	}

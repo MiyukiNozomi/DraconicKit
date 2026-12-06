@@ -1,3 +1,2 @@
-function f(a) {
-  let a;
-}
+const x = 10;
+x = 20;

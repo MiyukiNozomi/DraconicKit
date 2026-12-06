@@ -1,12 +1,12 @@
 package esper.ability.compiler;
 
-import esper.ability.bytecode.Opcodes.EsperFunction;
+import esper.ability.bytecode.Opcodes.EsperChunk;
 import esper.ability.bytecode.Opcodes;
 
 using StringTools;
 
 class Disassembler {
-	public static function disassemble(func:EsperFunction) {
+	public static function disassemble(func:EsperChunk) {
 		for (con in func.constants) {
 			switch (con) {
 				case FunctionTemplate(v):
@@ -37,7 +37,7 @@ class Disassembler {
 		Sys.println('');
 	}
 
-	public static function disassembleInstruction(func:EsperFunction, i:Int) {
+	public static function disassembleInstruction(func:EsperChunk, i:Int) {
 		final b:Opcodes = func.bytes.get(i++);
 
 		final w = (d:Array<Dynamic>) -> {

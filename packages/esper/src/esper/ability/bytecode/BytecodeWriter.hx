@@ -63,8 +63,8 @@ class BytecodeWriter {
 		this.buffer = b;
 	}
 
-	public function toFunction(varCount, filename, funcName) {
-		return new EsperFunction(filename, funcName, varCount, buffer.getBytes(), constants, lines);
+	public function toFunction(isStrict, varCount, filename, funcName) {
+		return new EsperChunk(isStrict, filename, funcName, varCount, buffer.getBytes(), constants, lines);
 	}
 
 	function ensureLine(line:Int) {

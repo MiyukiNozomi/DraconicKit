@@ -1,5 +1,6 @@
 package esper.ability.vm;
 
+import haxe.PosInfos;
 import esper.ability.vm.Interop.EsperNativeFunction;
 import esper.ability.bytecode.Opcodes;
 import haxe.ds.StringMap;
@@ -79,27 +80,34 @@ class JSObject {
 }
 
 class Binding {
+	public var name(default, null):String;
 	public var value:Null<JSValue>; // null = uninitialized (TDZ)
 	public var mutable:Bool;
 
-	public function new(mutable:Bool) {
+	public function new(name, mutable, ?initialValue:JSValue) {
+		this.name = name;
 		this.mutable = mutable;
+		this.value = initialValue;
 	}
 }
 
 class JSEnvironment {
 	public var parent:Null<JSEnvironment>;
-	public var bindings:StringMap<Binding>;
+	public var bindings:Array<Binding>;
+	public var indices:StringMap<Int>;
 
 	public function new(?parent:JSEnvironment) {
 		this.parent = parent;
-		this.bindings = new StringMap();
+		this.bindings = [];
+		this.indices = new StringMap();
 	}
+
+	public function defineLocal(id:Int) {}
 }
 
 enum JSFunctionImpl {
-	Bytecode(v:EsperFunction, closure:JSEnvironment);
-	Native(fn:EsperNativeFunction);
+	Bytecode(v:EsperChunk, closure:JSEnvironment);
+	Native(fn:EsperNativeFunction, pos:PosInfos);
 }
 
 class JSFunction extends JSObject {
