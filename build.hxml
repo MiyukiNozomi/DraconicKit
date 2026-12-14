@@ -1,7 +1,7 @@
 -D draconicbuilder
 --dce no 
 --class-path packages/core/src
---class-path packages/esper/src
+--class-path packages/livesheet/src
 --macro nullSafety("shinku", Strict)
 --macro nullSafety("esper", Strict)
 --main DevMain

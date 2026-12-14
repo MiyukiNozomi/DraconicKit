@@ -14,7 +14,6 @@ import shinku.handling.AbstractHooks.AbstractServerHooks;
 import shinku.internal.jvm.HotReloader;
 import shinku.Console.Logger;
 import sys.FileSystem;
-import shinku.internal.devserver.routes.SvelteRoute;
 import haxe.io.Path;
 import sys.thread.Mutex;
 import shinku.handling.AbstractHandler.AbstractServerPage;
@@ -32,7 +31,7 @@ class DraconicBuilder {
 	private static function getRoutename(fp:String) {
 		final normalizedPath = fp.substring(srcDir.length);
 		if (!normalizedPath.startsWith("/routes")
-			|| (!normalizedPath.endsWith("Server.hx") && !normalizedPath.endsWith(".svelte") && !normalizedPath.endsWith("ServerPage.hx")))
+			|| (!normalizedPath.endsWith("Server.hx") && !normalizedPath.endsWith(".lx") && !normalizedPath.endsWith("ServerPage.hx")))
 			return null;
 
 		var routeName = Path.directory(normalizedPath.substring("/routes".length));
