@@ -2,6 +2,12 @@ package shinku.livesheet.lang;
 
 import shinku.livesheet.lang.Lexer.Token;
 
+typedef ParameterNode = {
+	name:Token,
+	type:TypeNode,
+	defaultValue:Null<ScriptNode>
+};
+
 enum TypeNode {
 	Basic(label:Token);
 	Nullable(parent:TypeNode);
@@ -11,6 +17,9 @@ enum TypeNode {
 
 enum ScriptNode {
 	Program(nodes:Array<ScriptNode>);
+
+	Layout(ofNamedType:Null<TypeNode>, namedMembers:Null<Array<ScriptNode>>, localPropsVar:Token);
+
 	Literal(value:Token);
 	Unary(op:Token, operand:ScriptNode);
 	Binary(left:ScriptNode, op:Token, right:ScriptNode);
@@ -19,8 +28,12 @@ enum ScriptNode {
 
 	Access(parent:ScriptNode, memberName:Token);
 	Call(parent:ScriptNode, parameters:Array<ScriptNode>);
+
 	VariableDec(keyword:Token, name:Token, type:Null<TypeNode>, value:Null<ScriptNode>);
 
-	IfNode(condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);
-	WhileNode(condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);
+	EffectDef(keyword:Token, arguments:Array<ParameterNode>, body:ScriptNode);
+
+	IfNode(ky:Token, condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);
+	WhileNode(ky:Token, condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);
+	DoWhileNode(ky:Token, condition:ScriptNode, body:ScriptNode);
 }

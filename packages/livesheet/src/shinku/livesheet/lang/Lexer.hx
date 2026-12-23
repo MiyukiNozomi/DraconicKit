@@ -14,14 +14,19 @@ enum TokenType {
 	KEYWORD_FALSE;
 	KEYWORD_NULL;
 
-	KEYWORD_FUNC;
+	KEYWORD_LAYOUT;
+	KEYWORD_IN;
+	KEYWORD_OUT;
+
+	KEYWORD_FX;
 	KEYWORD_CLASS;
 
-	KEYWORD_VAR;
-	KEYWORD_FINAL;
+	KEYWORD_LET;
 	KEYWORD_STATE;
 
 	KEYWORD_IF;
+	KEYWORD_THEN;
+	KEYWORD_DO;
 	KEYWORD_WHILE;
 	KEYWORD_ELSE;
 
@@ -450,22 +455,33 @@ class Lexer {
 				token.type = KEYWORD_FALSE;
 			case "null":
 				token.type = KEYWORD_NULL;
-			case "function":
-				token.type = KEYWORD_FUNC;
+
+			case "layout":
+				token.type = KEYWORD_LAYOUT;
+
+			case "in":
+				token.type = KEYWORD_IN;
+			case "out":
+				token.type = KEYWORD_OUT;
+
+			case "fx":
+				token.type = KEYWORD_FX;
 			case "class":
 				token.type = KEYWORD_CLASS;
 
-			case "var":
-				token.type = KEYWORD_VAR;
-			case "final":
-				token.type = KEYWORD_FINAL;
+			case "let":
+				token.type = KEYWORD_LET;
 			case "state":
 				token.type = KEYWORD_STATE;
 
 			case "if":
 				token.type = KEYWORD_IF;
+			case "then":
+				token.type = KEYWORD_THEN;
 			case "while":
 				token.type = KEYWORD_WHILE;
+			case "do":
+				token.type = KEYWORD_DO;
 			case "else":
 				token.type = KEYWORD_ELSE;
 
