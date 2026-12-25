@@ -18,6 +18,12 @@ enum TokenType {
 	KEYWORD_IN;
 	KEYWORD_OUT;
 
+	KEYWORD_IMPORT;
+
+	KEYWORD_PROCURE;
+	KEYWORD_WHEN;
+	KEYWORD_WITH;
+
 	KEYWORD_FX;
 	KEYWORD_CLASS;
 
@@ -458,6 +464,15 @@ class Lexer {
 
 			case "layout":
 				token.type = KEYWORD_LAYOUT;
+			case "import":
+				token.type = KEYWORD_IMPORT;
+
+			case "procure":
+				token.type = KEYWORD_PROCURE;
+			case "with":
+				token.type = KEYWORD_WITH;
+			case "when":
+				token.type = KEYWORD_WHEN;
 
 			case "in":
 				token.type = KEYWORD_IN;

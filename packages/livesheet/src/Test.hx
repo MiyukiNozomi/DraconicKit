@@ -4,6 +4,9 @@ class Test {
 	static function main() {
 		var p = new Parser("test", "
 
+import shinku.livesheet.transitions;
+import shinku.livesheet.interop as Interop;
+
  layout : PageProps in props;
  layout (
     x : Int
@@ -20,6 +23,16 @@ class Test {
     let res = \"aaaa\";
 
 	foo = if (true) 4 else 2;
+  }
+
+  when (banana) then foo {
+	// wha
+  };
+
+
+  let foo = with fetch();
+
+  procure Foo as resolve {
   }
 ", true);
 		Sys.println(Std.string(p.parse()));

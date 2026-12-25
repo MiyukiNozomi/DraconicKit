@@ -90,6 +90,23 @@ class Parser {
 			return Layout(namedType, members, varName);
 		}
 
+		if (current.type == KEYWORD_IMPORT) {
+			var ky = this.next();
+			var path = "";
+
+			do {
+				path += this.match([IDENTIFIER], "Need a proper identifier to form a import path.").data;
+				if (current.type == DOT)
+					path += '.';
+			} while (consume(DOT));
+
+			var boundName = null;
+			if (consume(KEYWORD_AS))
+				boundName = this.match([IDENTIFIER], "Expected a proper variable name to bind this import to!");
+
+			return Import(ky, path, boundName);
+		}
+
 		if (current.type == KEYWORD_LET || current.type == KEYWORD_STATE) {
 			if (current.type == KEYWORD_STATE && !isLiveSheetComponent) {
 				this.error("Cannot have a reactive state variable outside of a live sheet component.");
@@ -126,6 +143,14 @@ class Parser {
 			}
 			this.match([RBRACE], "Mismatched scope braces!");
 			return Scope(nodes);
+		}
+
+		if (this.current.type == KEYWORD_WHEN) {
+			final k = this.next();
+			final expr = this.parseExpression();
+			final thk = this.match([KEYWORD_THEN], "You must handle the outcome of the expression.");
+			final targetName = this.match([IDENTIFIER], "Please provide a proper variable to handle the result of this promise.");
+			return WithPromise(k, expr, thk, targetName, this.parseStatement());
 		}
 		return parseExpression(0, true);
 	}
@@ -187,6 +212,12 @@ class Parser {
 				break;
 			var op = next();
 
+			if (op.type == KEYWORD_AS || op.type == KEYWORD_INSTANCEOF) {
+				var type = this.parseType();
+				left = if (op.type == KEYWORD_AS) Cast(op, left, type) else Instanceof(op, left, type);
+				continue;
+			}
+
 			var right = parseExpression(precedence);
 			left = Binary(left, op, right);
 		}
@@ -240,6 +271,17 @@ class Parser {
 			var body = parseStatement();
 
 			return EffectDef(keyword, arguments, body);
+		}
+		if (this.current.type == KEYWORD_WITH) {
+			final k = this.next();
+			return Sync(k, this.parseExpression());
+		}
+		if (this.current.type == KEYWORD_PROCURE) {
+			final k = this.next();
+			final type = this.parseType();
+			this.match([KEYWORD_AS], "Expected a name to bind this promise's resolve effect to!");
+			final target = this.match([IDENTIFIER], "Expected a name to bind this promise's resolve effect to!");
+			return Procure(k, type, target, this.parseStatement());
 		}
 		if (this.current.type == KEYWORD_IF) {
 			final ky = this.next();

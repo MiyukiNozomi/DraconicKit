@@ -18,6 +18,8 @@ enum TypeNode {
 enum ScriptNode {
 	Program(nodes:Array<ScriptNode>);
 
+	Import(keyword:Token, target:String, boundName:Null<Token>);
+
 	Layout(ofNamedType:Null<TypeNode>, namedMembers:Null<Array<ScriptNode>>, localPropsVar:Token);
 
 	Literal(value:Token);
@@ -26,12 +28,20 @@ enum ScriptNode {
 
 	Scope(nodes:Array<ScriptNode>);
 
+	Procure(keyword:Token, outputType:TypeNode, targetName:Token, body:ScriptNode);
+
 	Access(parent:ScriptNode, memberName:Token);
 	Call(parent:ScriptNode, parameters:Array<ScriptNode>);
 
 	VariableDec(keyword:Token, name:Token, type:Null<TypeNode>, value:Null<ScriptNode>);
 
 	EffectDef(keyword:Token, arguments:Array<ParameterNode>, body:ScriptNode);
+
+	Cast(keyword:Token, left:ScriptNode, targetType:TypeNode);
+	Instanceof(keyword:Token, left:ScriptNode, targetType:TypeNode);
+
+	Sync(keyword:Token, expr:ScriptNode);
+	WithPromise(keyword:Token, expr:ScriptNode, thenToken:Token, targetName:Token, target:ScriptNode);
 
 	IfNode(ky:Token, condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);
 	WhileNode(ky:Token, condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);
