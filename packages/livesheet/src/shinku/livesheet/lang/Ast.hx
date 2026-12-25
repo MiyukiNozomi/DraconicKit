@@ -28,7 +28,7 @@ enum ScriptNode {
 
 	Scope(nodes:Array<ScriptNode>);
 
-	Procure(keyword:Token, outputType:TypeNode, targetName:Token, body:ScriptNode);
+	Commission(keyword:Token, outputType:TypeNode, targetName:Token, body:ScriptNode);
 
 	Access(parent:ScriptNode, memberName:Token);
 	Call(parent:ScriptNode, parameters:Array<ScriptNode>);
@@ -40,7 +40,7 @@ enum ScriptNode {
 	Cast(keyword:Token, left:ScriptNode, targetType:TypeNode);
 	Instanceof(keyword:Token, left:ScriptNode, targetType:TypeNode);
 
-	Sync(keyword:Token, expr:ScriptNode);
+	SettledExpression(keyword:Token, expr:ScriptNode);
 	WithPromise(keyword:Token, expr:ScriptNode, thenToken:Token, targetName:Token, target:ScriptNode);
 
 	IfNode(ky:Token, condition:ScriptNode, body:ScriptNode, elseBody:Null<ScriptNode>);

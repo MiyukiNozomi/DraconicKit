@@ -20,9 +20,10 @@ enum TokenType {
 
 	KEYWORD_IMPORT;
 
-	KEYWORD_PROCURE;
 	KEYWORD_WHEN;
-	KEYWORD_WITH;
+	KEYWORD_YIELDS;
+	KEYWORD_COMMISSION;
+	KEYWORD_SETTLE;
 
 	KEYWORD_FX;
 	KEYWORD_CLASS;
@@ -467,12 +468,14 @@ class Lexer {
 			case "import":
 				token.type = KEYWORD_IMPORT;
 
-			case "procure":
-				token.type = KEYWORD_PROCURE;
-			case "with":
-				token.type = KEYWORD_WITH;
 			case "when":
 				token.type = KEYWORD_WHEN;
+			case "yields":
+				token.type = KEYWORD_YIELDS;
+			case "commission":
+				token.type = KEYWORD_COMMISSION;
+			case "settle":
+				token.type = KEYWORD_SETTLE;
 
 			case "in":
 				token.type = KEYWORD_IN;

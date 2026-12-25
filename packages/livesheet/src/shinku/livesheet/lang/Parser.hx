@@ -61,7 +61,7 @@ class Parser {
 	function parseStatement() {
 		if (current.type == KEYWORD_LAYOUT) {
 			if (!isLiveSheetComponent) {
-				this.error("Cannot have a props layout outside of a component.");
+				this.error("A props layout has no business abroad outside a component.");
 			}
 
 			final layout = this.next();
@@ -70,7 +70,7 @@ class Parser {
 			if (this.consume(DOUBLE_DOT)) {
 				namedType = parseType();
 			} else {
-				this.match([LPAREN], "Need parenthesis to form layout structure.");
+				this.match([LPAREN], "Kindly supply parentheses to shape the layout structure.");
 				if (!this.consume(RPAREN)) {
 					while (current.type != RPAREN && current.type != END_OF_FILE) {
 						if (current.type == KEYWORD_LET || current.type == KEYWORD_STATE) {
@@ -80,12 +80,12 @@ class Parser {
 						}
 						this.consume(COMMA);
 					}
-					this.match([RPAREN], "Mismatched layout structure parenthesis!");
+					this.match([RPAREN], "An unclosed parenthesis mars the layout structure.");
 				}
 			}
 
-			this.match([KEYWORD_IN], "Need 'in' here before a variable name.");
-			var varName = this.match([IDENTIFIER], "Need a proper variable name to store props in!");
+			this.match([KEYWORD_IN], "The particle 'in' is required here before a variable name.");
+			var varName = this.match([IDENTIFIER], "Pray provide a proper variable name to house the props.");
 
 			return Layout(namedType, members, varName);
 		}
@@ -95,21 +95,21 @@ class Parser {
 			var path = "";
 
 			do {
-				path += this.match([IDENTIFIER], "Need a proper identifier to form a import path.").data;
+				path += this.match([IDENTIFIER], "A proper identifier is wanted to form an import path.").data;
 				if (current.type == DOT)
 					path += '.';
 			} while (consume(DOT));
 
 			var boundName = null;
-			if (consume(KEYWORD_AS))
-				boundName = this.match([IDENTIFIER], "Expected a proper variable name to bind this import to!");
+			if (this.consume(KEYWORD_AS))
+				boundName = this.match([IDENTIFIER], "Expected a proper variable name to which this import may be bound.");
 
 			return Import(ky, path, boundName);
 		}
 
 		if (current.type == KEYWORD_LET || current.type == KEYWORD_STATE) {
 			if (current.type == KEYWORD_STATE && !isLiveSheetComponent) {
-				this.error("Cannot have a reactive state variable outside of a live sheet component.");
+				this.error("A reactive state variable may not reside outside a live sheet component.");
 			}
 			return parseVariableDec(this.next());
 		}
@@ -119,18 +119,18 @@ class Parser {
 			final hasParen = this.current.type == LPAREN;
 			var condition = this.parseExpression();
 			if (!hasParen)
-				this.match([KEYWORD_THEN, KEYWORD_DO], "Need 'then' (or 'do') if the condition isnt within parenthesis.");
+				this.match([KEYWORD_THEN, KEYWORD_DO], "Supply 'then' (or 'do') when the condition is left unparenthesised.");
 			var body = this.parseStatement();
 			var elseNode = null;
 			if (this.consume(KEYWORD_ELSE))
-				elseNode = this.parseExpression();
+				elseNode = this.parseStatement();
 
 			return if (keyword.type == KEYWORD_IF) IfNode(keyword, condition, body, elseNode) else WhileNode(keyword, condition, body, elseNode);
 		}
 
 		if (this.consume(KEYWORD_DO)) {
 			var bodyNode = this.parseStatement();
-			var ky = this.match([KEYWORD_WHILE], "Need a 'while' (do is only used for do-while loops when left out like that)");
+			var ky = this.match([KEYWORD_WHILE], "A 'while' clause is wanting—'do' serves only a do-while loop when left so.");
 			var condition = this.parseExpression();
 			return DoWhileNode(ky, bodyNode, condition);
 		}
@@ -141,22 +141,22 @@ class Parser {
 				nodes.push(parseStatement());
 				this.consume(SEMICOLON);
 			}
-			this.match([RBRACE], "Mismatched scope braces!");
+			this.match([RBRACE], "The enclosing braces do not match in proper order.");
 			return Scope(nodes);
 		}
 
 		if (this.current.type == KEYWORD_WHEN) {
 			final k = this.next();
 			final expr = this.parseExpression();
-			final thk = this.match([KEYWORD_THEN], "You must handle the outcome of the expression.");
-			final targetName = this.match([IDENTIFIER], "Please provide a proper variable to handle the result of this promise.");
+			final thk = this.match([KEYWORD_YIELDS], "One must answer for the outcome of the expression.");
+			final targetName = this.match([IDENTIFIER], "Pray furnish a proper variable to receive this promise.");
 			return WithPromise(k, expr, thk, targetName, this.parseStatement());
 		}
 		return parseExpression(0, true);
 	}
 
 	function parseVariableDec(ky:Token, withoutExpr = false) {
-		final name = this.match([IDENTIFIER], "Expected a proper variable name!");
+		final name = this.match([IDENTIFIER], "Expected a proper variable name, if you please.");
 
 		var type:Null<TypeNode> = null;
 		var initValue:Null<ScriptNode> = null;
@@ -230,7 +230,7 @@ class Parser {
 
 	function recursiveParsePrimary(target:ScriptNode) {
 		if (this.consume(DOT)) {
-			return recursiveParsePrimary(Access(target, this.match([IDENTIFIER], "Expected a valid variable name!")));
+			return recursiveParsePrimary(Access(target, this.match([IDENTIFIER], "Expected a lawful variable name.")));
 		}
 		if (this.consume(LPAREN)) {
 			var parameters = [];
@@ -238,7 +238,7 @@ class Parser {
 				do {
 					parameters.push(parseExpression());
 				} while (this.consume(COMMA));
-				this.match([RPAREN], "Expected a ) to end call!");
+				this.match([RPAREN], "Expected a closing ')' to conclude the call.");
 			}
 			return recursiveParsePrimary(Call(target, parameters));
 		}
@@ -248,12 +248,12 @@ class Parser {
 	function parsePrimaryRaw():ScriptNode {
 		if (this.current.type == KEYWORD_FX) {
 			var keyword = this.next();
-			this.match([LPAREN], "Need ( for an effect declaration.");
+			this.match([LPAREN], "An opening '(' is required for an effect declaration.");
 			var arguments = new Array<ParameterNode>();
 			if (!this.consume(RPAREN)) {
 				do {
-					var name = this.match([IDENTIFIER], "Need a proper parameter name!");
-					this.match([DOUBLE_DOT], "Parameters are mandated to have types.");
+					var name = this.match([IDENTIFIER], "Pray supply a proper parameter name.");
+					this.match([DOUBLE_DOT], "All parameters are strictly mandated to bear types.");
 					var type = this.parseType();
 					var defaultValue = null;
 
@@ -266,59 +266,59 @@ class Parser {
 						defaultValue: defaultValue
 					});
 				} while (this.consume(COMMA));
-				this.match([RPAREN], "Mismatched parameter parenthesis!");
+				this.match([RPAREN], "The parameter parentheses are ill-matched.");
 			}
 			var body = parseStatement();
 
 			return EffectDef(keyword, arguments, body);
 		}
-		if (this.current.type == KEYWORD_WITH) {
+		if (this.current.type == KEYWORD_SETTLE) {
 			final k = this.next();
-			return Sync(k, this.parseExpression());
+			return SettledExpression(k, this.parseExpression());
 		}
-		if (this.current.type == KEYWORD_PROCURE) {
+		if (this.current.type == KEYWORD_COMMISSION) {
 			final k = this.next();
 			final type = this.parseType();
-			this.match([KEYWORD_AS], "Expected a name to bind this promise's resolve effect to!");
-			final target = this.match([IDENTIFIER], "Expected a name to bind this promise's resolve effect to!");
-			return Procure(k, type, target, this.parseStatement());
+			this.match([KEYWORD_AS], "Expected a name to which this promise's resolved effect may be bound.");
+			final target = this.match([IDENTIFIER], "Expected a name to which this promise's resolved effect may be bound.");
+			return Commission(k, type, target, this.parseStatement());
 		}
 		if (this.current.type == KEYWORD_IF) {
 			final ky = this.next();
 			final hasParen = this.current.type == LPAREN;
 			var condition = this.parseExpression();
 			if (!hasParen)
-				this.match([KEYWORD_THEN], "Need 'then' if the condition isnt within parenthesis.");
+				this.match([KEYWORD_THEN], "Supply 'then' when the condition is left unparenthesised.");
 			else
 				this.consume(KEYWORD_THEN);
 
 			var body = this.parseStatement();
 
-			this.match([KEYWORD_ELSE], "Else mandatory when used in a If statement.");
+			this.match([KEYWORD_ELSE], "An 'else' branch is mandatory in an 'if' expression.");
 			var elseNode = this.parseExpression();
 
 			return IfNode(ky, condition, body, elseNode);
 		}
 		if (this.consume(LPAREN)) {
 			final n = parseExpression();
-			this.match([RPAREN], "Mismatched parenthesis!");
+			this.match([RPAREN], "The parentheses do not pair.");
 			return n;
 		}
 		if (this.current.type == IDENTIFIER) {
 			return Access(null, this.next());
 		}
-		return Literal(this.match([KEYWORD_TRUE, KEYWORD_FALSE, KEYWORD_NULL, INTEGER, FLOAT, STRING, CHARACTER], "Expected a valid literal!"));
+		return Literal(this.match([KEYWORD_TRUE, KEYWORD_FALSE, KEYWORD_NULL, INTEGER, FLOAT, STRING, CHARACTER], "Expected a proper literal value."));
 	}
 
 	function parseType(?parent:TypeNode):TypeNode {
 		if (parent == null) {
-			final name = this.match([IDENTIFIER], "Expected a proper type name!");
+			final name = this.match([IDENTIFIER], "Expected a proper type name.");
 			if (this.consume(LESS)) {
 				var typeParams = new Array();
 				do {
 					typeParams.push(parseType());
 				} while (this.consume(COMMA));
-				this.match([GREATER], "Mismatched template brackets!");
+				this.match([GREATER], "The template brackets are ill-matched.");
 				return parseType(Generic(name, typeParams));
 			}
 			return parseType(Basic(name));
@@ -327,7 +327,7 @@ class Parser {
 				return parseType(Nullable(parent));
 			}
 			if (this.consume(LSQUARE)) {
-				this.match([RSQUARE], "Mismatched square brackets!");
+				this.match([RSQUARE], "The square brackets are ill-matched.");
 				return parseType(Array(parent));
 			}
 			return parent;
