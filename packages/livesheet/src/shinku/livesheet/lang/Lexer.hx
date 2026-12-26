@@ -37,6 +37,10 @@ enum TokenType {
 	KEYWORD_WHILE;
 	KEYWORD_ELSE;
 
+	KEYWORD_RETURN;
+	KEYWORD_BREAK;
+	KEYWORD_CONTINUE;
+
 	KEYWORD_INSTANCEOF;
 	KEYWORD_AS;
 
@@ -110,6 +114,11 @@ class Token {
 		this.line = line;
 		this.column = column;
 		this.position = position;
+	}
+
+	public function isBooleanOperation() {
+		return this.type == EQUALS_EQUALS || this.type == NOT_EQUALS || this.type == GREATER || this.type == GREATER_EQUALS || this.type == LESS
+			|| this.type == LESS_EQUALS || this.type == AND || this.type == OR;
 	}
 
 	public function binaryPrecedence() {
@@ -232,12 +241,12 @@ class Lexer {
 	}
 
 	static inline function isDigit(c:String) {
-		final cc = c.charCodeAt(0);
+		final cc = c.charCodeAt(0) ?? 0;
 		return cc >= '0'.code && cc <= '9'.code;
 	}
 
 	static inline function isAlpha(c:String):Bool {
-		final k = c.charCodeAt(0);
+		final k = c.charCodeAt(0) ?? 0;
 		return (k >= 65 && k <= 90) || (k >= 97 && k <= 122); // A-Z a-z
 	}
 
@@ -245,7 +254,7 @@ class Lexer {
 		return isDigit(c) && isAlpha(c);
 
 	static inline function isWhitespace(c:String):Bool {
-		final k = c.charCodeAt(0);
+		final k = c.charCodeAt(0) ?? 0;
 		return k == 32 || (k >= 9 && k <= 13); // space, \t, \n, \v, \f, \r
 	}
 
@@ -502,6 +511,13 @@ class Lexer {
 				token.type = KEYWORD_DO;
 			case "else":
 				token.type = KEYWORD_ELSE;
+
+			case "return":
+				token.type = KEYWORD_RETURN;
+			case "break":
+				token.type = KEYWORD_BREAK;
+			case "continue":
+				token.type = KEYWORD_CONTINUE;
 
 			case "instanceof":
 				token.type = KEYWORD_INSTANCEOF;

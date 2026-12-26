@@ -1,11 +1,22 @@
 package shinku.livesheet.lang;
 
+import sys.io.File;
 import haxe.Exception;
 import shinku.livesheet.lang.Ast;
 import shinku.livesheet.lang.Lexer.Token;
 import shinku.livesheet.lang.Lexer.TokenType;
 
-class Parser {
+class LiveSheetParser {
+	public static function parse(resolvedName:String):ScriptNode {
+		final isComponent = StringTools.endsWith(resolvedName, ".lsc");
+
+		// TODO: component.
+
+		return Program(new ScriptParser(resolvedName, File.getContent(resolvedName), false).parse());
+	}
+}
+
+class ScriptParser {
 	var lexer:Lexer;
 	var current:Token;
 
@@ -17,6 +28,7 @@ class Parser {
 		this.filename = filename;
 		this.lexer = new Lexer(source);
 		this.isLiveSheetComponent = isLiveSheetComponent;
+		this.current = new Token(INVALID, "", 0, 0, 0);
 		this.next();
 	}
 
@@ -44,17 +56,15 @@ class Parser {
 				return next();
 		}
 		error(errorMessage);
-		return next();
+		return next(); // stfu null safety!
 	}
 
 	public function parse() {
 		var nd = new Array<ScriptNode>();
-
 		while (current.type != END_OF_FILE) {
 			nd.push(parseStatement());
 			this.consume(SEMICOLON);
 		}
-
 		return nd;
 	}
 
@@ -144,6 +154,18 @@ class Parser {
 			this.match([RBRACE], "The enclosing braces do not match in proper order.");
 			return Scope(nodes);
 		}
+		if (this.current.type == KEYWORD_CONTINUE || this.current.type == KEYWORD_BREAK)
+			return ControlNode(this.next(), null);
+		if (this.current.type == KEYWORD_RETURN) {
+			final ky = this.next();
+
+			var expr = null;
+			if (current.line == ky.line && current.type != SEMICOLON) {
+				expr = this.parseExpression();
+			}
+
+			return ControlNode(ky, expr);
+		}
 
 		if (this.current.type == KEYWORD_WHEN) {
 			final k = this.next();
@@ -232,7 +254,8 @@ class Parser {
 		if (this.consume(DOT)) {
 			return recursiveParsePrimary(Access(target, this.match([IDENTIFIER], "Expected a lawful variable name.")));
 		}
-		if (this.consume(LPAREN)) {
+		if (this.current.type == LPAREN) {
+			final ky = this.next();
 			var parameters = [];
 			if (!this.consume(RPAREN)) {
 				do {
@@ -240,7 +263,7 @@ class Parser {
 				} while (this.consume(COMMA));
 				this.match([RPAREN], "Expected a closing ')' to conclude the call.");
 			}
-			return recursiveParsePrimary(Call(target, parameters));
+			return recursiveParsePrimary(Call(ky, target, parameters));
 		}
 		return target;
 	}
@@ -268,9 +291,13 @@ class Parser {
 				} while (this.consume(COMMA));
 				this.match([RPAREN], "The parameter parentheses are ill-matched.");
 			}
+			var type = null;
+			if (this.consume(DOUBLE_DOT)) {
+				type = parseType();
+			}
 			var body = parseStatement();
 
-			return EffectDef(keyword, arguments, body);
+			return EffectDef(keyword, arguments, body, type);
 		}
 		if (this.current.type == KEYWORD_SETTLE) {
 			final k = this.next();
@@ -312,16 +339,24 @@ class Parser {
 
 	function parseType(?parent:TypeNode):TypeNode {
 		if (parent == null) {
-			final name = this.match([IDENTIFIER], "Expected a proper type name.");
+			var name = this.match([IDENTIFIER], "Expected a proper type name.");
+			var basicType;
+			if (this.consume(DOT)) {
+				final trueName = this.match([IDENTIFIER], "Expected a proper type name.");
+				basicType = Namespaced(name, trueName);
+			} else {
+				basicType = Basic(name);
+			}
+
 			if (this.consume(LESS)) {
 				var typeParams = new Array();
 				do {
 					typeParams.push(parseType());
 				} while (this.consume(COMMA));
 				this.match([GREATER], "The template brackets are ill-matched.");
-				return parseType(Generic(name, typeParams));
+				return parseType(Generic(basicType, typeParams));
 			}
-			return parseType(Basic(name));
+			return parseType(basicType);
 		} else {
 			if (this.consume(QUESTION_MARK)) {
 				return parseType(Nullable(parent));

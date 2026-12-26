@@ -1,3 +1,4 @@
+--macro nullSafety("shinku.livesheet", Strict)
 --class-path packages/livesheet/src
 --main Test
 --jvm bin/LiveSheetTest.jar

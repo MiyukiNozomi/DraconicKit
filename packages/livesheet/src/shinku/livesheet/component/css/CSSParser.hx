@@ -481,7 +481,7 @@ class CSSParser {
 	}
 
 	static inline function isWs(c:String):Bool
-		return c == " " || c == "\t" || c == "\n" || c == "\r" || c == "\f";
+		return c == " " || c == "\t" || c == "\n" || c == "\r";
 
 	inline function peek():String
 		return eof() ? "" : src.charAt(pos);

@@ -1,40 +1,14 @@
-import shinku.livesheet.lang.Parser;
+import haxe.Exception;
+import shinku.livesheet.lang.analysis.Analyzer;
 
 class Test {
 	static function main() {
-		var p = new Parser("test", "
+		LiveSheetWorld.IMPORT_PATHS = ["./", "./packages/livesheet/tests/"];
+		var program = LiveSheetWorld.resolve("testMain");
 
-import shinku.livesheet.transitions;
-import shinku.livesheet.interop as Interop;
+		if (program == null)
+			throw new Exception("Couldnt find testMain.ls!");
 
- layout : PageProps in props;
- layout (
-    x : Int
-	y : Int
-	let windowTitle : String
-	state container : LiveSheet
- ) in windowInfo;
-
-  state username = \"\"
-  state password : String?
-
-
-  onSubmit = fx () {
-    let res = \"aaaa\";
-
-	foo = if (true) 4 else 2;
-  }
-
-  when (banana) then foo {
-	// wha
-  };
-
-
-  let foo = with fetch();
-
-  procure Foo as resolve {
-  }
-", true);
-		Sys.println(Std.string(p.parse()));
+		trace(Std.string(program.program));
 	}
 }

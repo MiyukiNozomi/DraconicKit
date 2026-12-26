@@ -5,7 +5,7 @@ import shinku.livesheet.component.Ast;
 
 using StringTools;
 
-class ComponentParser {
+class HTMLParser {
 	static final VOID_ELEMENTS = [
 		"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"
 	];
@@ -40,8 +40,8 @@ class ComponentParser {
 	}
 
 	/** Parses a whole Svelte component into its top-level nodes. */
-	public static function parse(src:String):Array<Node> {
-		final p = new ComponentParser(src);
+	public static function parse(src:String):Array<HTMLNode> {
+		final p = new HTMLParser(src);
 		final nodes = p.parseNodes();
 		if (!p.eof())
 			throw p.error("Unexpected closing tag or block");
@@ -50,14 +50,14 @@ class ComponentParser {
 
 	// ---- fragments -------------------------------------------------------
 
-	function parseNodes():Array<Node> {
-		final out:Array<Node> = [];
+	function parseNodes():Array<HTMLNode> {
+		final out:Array<HTMLNode> = [];
 		while (!eof() && !peekStr("</") && !peekStr("{:") && !peekStr("{/"))
 			out.push(parseNode());
 		return out;
 	}
 
-	function parseNode():Node {
+	function parseNode():HTMLNode {
 		final start = pos;
 		if (peek() == "<") {
 			if (peekStr("<!--"))
@@ -78,14 +78,14 @@ class ComponentParser {
 		return parseText();
 	}
 
-	function parseText():Node {
+	function parseText():HTMLNode {
 		final start = pos;
 		while (!eof() && peek() != "<" && peek() != "{")
 			pos++;
 		return Text(src.substring(start, pos), span(start));
 	}
 
-	function parseComment():Node {
+	function parseComment():HTMLNode {
 		final start = pos;
 		final end = src.indexOf("-->", pos + 4);
 		if (end < 0)
@@ -95,7 +95,7 @@ class ComponentParser {
 		return Comment(value, span(start));
 	}
 
-	function parseDoctype():Node {
+	function parseDoctype():HTMLNode {
 		final start = pos;
 		final end = src.indexOf(">", pos);
 		if (end < 0)
@@ -107,7 +107,7 @@ class ComponentParser {
 
 	// ---- elements --------------------------------------------------------
 
-	function parseElement():Node {
+	function parseElement():HTMLNode {
 		final start = pos;
 		pos++; // <
 		final tag = readTagName();
@@ -196,7 +196,7 @@ class ComponentParser {
 		if (kind == null)
 			throw error("Unknown directive prefix \"" + prefix + ":\"");
 		final parts = name.substr(colon + 1).split("|");
-		final dname = parts.shift();
+		final dname = parts.shift() ?? "";
 		return Directive(kind, dname, parts, parseAttrValue(), span(start));
 	}
 
@@ -266,7 +266,7 @@ class ComponentParser {
 
 	// ---- svelte blocks and tags ------------------------------------------
 
-	function parseBlock():Node {
+	function parseBlock():HTMLNode {
 		final start = pos;
 		pos += 2; // {#
 		final kw = readIdent();
@@ -298,7 +298,7 @@ class ComponentParser {
 	}
 
 	/** Called with pos at the start of the test expression. */
-	function parseIf(start:Int):Node {
+	function parseIf(start:Int):HTMLNode {
 		final test = readExpression();
 		final consequent = parseNodes();
 
@@ -328,7 +328,7 @@ class ComponentParser {
 		return If(test, consequent, null, span(start));
 	}
 
-	function parseEach(start:Int):Node {
+	function parseEach(start:Int):HTMLNode {
 		final header = readExpression();
 		var expr = header;
 		var context:Null<String> = null;
@@ -350,7 +350,7 @@ class ComponentParser {
 		}
 
 		final body = parseNodes();
-		var fallback:Null<Array<Node>> = null;
+		var fallback:Null<Array<HTMLNode>> = null;
 		if (peekStr("{:")) {
 			pos += 2;
 			skipWs();
@@ -363,7 +363,7 @@ class ComponentParser {
 		return Each(expr, context, index, key, body, fallback, span(start));
 	}
 
-	function parseAwait(start:Int):Node {
+	function parseAwait(start:Int):HTMLNode {
 		final header = readExpression();
 		var expr = header;
 		var inlineKw:Null<String> = null;
@@ -374,7 +374,7 @@ class ComponentParser {
 			inlineBinding = nullIfEmpty(AWAIT_INLINE.matched(4));
 		}
 
-		var pending:Null<Array<Node>> = null;
+		var pending:Null<Array<HTMLNode>> = null;
 		var then:Null<Branch> = null;
 		var catchBranch:Null<Branch> = null;
 
@@ -409,7 +409,7 @@ class ComponentParser {
 		return Await(expr, pending, then, catchBranch, span(start));
 	}
 
-	function parseTag():Node {
+	function parseTag():HTMLNode {
 		final start = pos;
 		pos += 2; // {@
 		final kw = readIdent();
@@ -547,6 +547,6 @@ class ComponentParser {
 	inline function span(start:Int):Span
 		return {start: start, end: pos};
 
-	inline function error(msg:String):Exception
-		return new Exception(msg, pos);
+	inline function error(msg:String)
+		new Exception(msg, pos);
 }
